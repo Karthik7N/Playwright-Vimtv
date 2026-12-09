@@ -1,0 +1,898 @@
+Playwright Automation
+
+Absolutely. Since you're starting **Playwright with Java from scratch** and you're using **IntelliJ IDEA + Maven**, I'll teach you step-by-step like a QA automation course.
+
+You already have a working setup, so we'll build on that.
+
+---
+
+# Playwright with Java — Beginner to Automation Framework
+
+## What you will learn
+
+We'll follow this order:
+
+1. Java basics needed for automation
+2. JDK 17
+3. IntelliJ IDEA
+4. Maven and `pom.xml`
+5. Playwright installation
+6. Browser launch
+7. Locators
+8. Click, fill, type
+9. Dropdowns, checkboxes, radio buttons
+10. Text and attributes
+11. Waits and auto-waiting
+12. Scrolling
+13. Handling popups
+14. Alerts
+15. Frames
+16. Multiple tabs
+17. Screenshots
+18. Video and tracing
+19. Assertions
+20. TestNG
+21. `@BeforeTest`, `@Test`, `@AfterTest`
+22. Page Object Model
+23. Reusable methods
+24. Configuration
+25. Test data
+26. Parallel execution
+27. Reports
+28. Building a proper framework
+
+We'll use your **Vi Movies and TV** website as the practice application.
+
+---
+
+# PART 1 — Understand Playwright
+
+Playwright is an automation framework developed by Microsoft.
+
+You can automate:
+
+* Chromium / Chrome
+* Firefox
+* WebKit
+* Windows
+* macOS
+* Linux
+
+With Java, the basic architecture is:
+
+```text
+Java
+  ↓
+Playwright
+  ↓
+Browser
+  ↓
+Browser Context
+  ↓
+Page
+  ↓
+Web Element
+```
+
+The important objects are:
+
+```java
+Playwright
+Browser
+BrowserContext
+Page
+Locator
+```
+
+Think of them like this:
+
+### Playwright
+
+The main automation engine.
+
+```java
+Playwright playwright = Playwright.create();
+```
+
+### Browser
+
+Chrome/Chromium/Firefox/WebKit.
+
+```java
+Browser browser = playwright.chromium().launch();
+```
+
+### BrowserContext
+
+An isolated browser session.
+
+Think of it like a fresh browser profile.
+
+```java
+BrowserContext context = browser.newContext();
+```
+
+### Page
+
+A browser tab.
+
+```java
+Page page = context.newPage();
+```
+
+### Locator
+
+A way to identify an element.
+
+```java
+Locator loginButton = page.getByText("Login");
+```
+
+---
+
+# PART 2 — Your First Playwright Program
+
+Before TestNG, let's understand basic Playwright.
+
+Create:
+
+```text
+src
+└── test
+    └── java
+        └── tests
+            └── FirstPlaywrightTest.java
+```
+
+Use:
+
+```java
+package tests;
+
+import com.microsoft.playwright.*;
+
+public class FirstPlaywrightTest {
+
+    public static void main(String[] args) {
+
+        Playwright playwright = Playwright.create();
+
+        Browser browser = playwright.chromium().launch(
+                new BrowserType.LaunchOptions()
+                        .setHeadless(false)
+        );
+
+        Page page = browser.newPage();
+
+        page.navigate("https://moviesandtv.myvi.in/");
+
+        System.out.println("Page Title: " + page.title());
+
+        browser.close();
+
+        playwright.close();
+    }
+}
+```
+
+Run it.
+
+You should see:
+
+```text
+Page Title: Watch TV Shows, Movies, Web Series...
+```
+
+You already did this successfully earlier.
+
+---
+
+# PART 3 — Understand `page`
+
+The `Page` object is extremely important.
+
+You use it for almost everything.
+
+### Open URL
+
+```java
+page.navigate("https://moviesandtv.myvi.in/");
+```
+
+### Get title
+
+```java
+String title = page.title();
+```
+
+### Get URL
+
+```java
+String url = page.url();
+```
+
+### Refresh
+
+```java
+page.reload();
+```
+
+### Go back
+
+```java
+page.goBack();
+```
+
+### Go forward
+
+```java
+page.goForward();
+```
+
+### Wait
+
+```java
+page.waitForTimeout(2000);
+```
+
+Don't depend heavily on `waitForTimeout()` in real automation. We'll learn better waits later.
+
+---
+
+# PART 4 — Locators
+
+This is the most important topic for you.
+
+A locator tells Playwright:
+
+> "Find this element."
+
+You have several options.
+
+---
+
+## 1. ID locator
+
+HTML:
+
+```html
+<input id="mobileNumber">
+```
+
+Java:
+
+```java
+page.locator("#mobileNumber");
+```
+
+Click:
+
+```java
+page.locator("#mobileNumber").click();
+```
+
+Fill:
+
+```java
+page.locator("#mobileNumber").fill("9876543210");
+```
+
+---
+
+## 2. CSS locator
+
+HTML:
+
+```html
+<button class="login-button">
+    Login
+</button>
+```
+
+Java:
+
+```java
+page.locator("button.login-button").click();
+```
+
+CSS basics:
+
+```text
+#id
+.class
+tag
+tag.class
+tag#id
+```
+
+Examples:
+
+```java
+page.locator("#username");
+
+page.locator(".login-button");
+
+page.locator("button");
+
+page.locator("button.login-button");
+```
+
+---
+
+## 3. Text locator
+
+HTML:
+
+```html
+<button>Login</button>
+```
+
+Java:
+
+```java
+page.getByText("Login").click();
+```
+
+But be careful.
+
+If the page has:
+
+```text
+Login
+Login
+Login
+```
+
+then:
+
+```java
+page.getByText("Login").click();
+```
+
+may give you a strict mode violation.
+
+That's exactly what happened to you with:
+
+```text
+Movies
+FREE OTTs
+Watch Now
+```
+
+Your `Watch Now` locator matched **31 buttons**, so Playwright refused to guess which one to click. 
+
+---
+
+# PART 5 — Role Locators
+
+Playwright recommends using user-facing locators when possible.
+
+For a button:
+
+```java
+page.getByRole(
+        AriaRole.BUTTON,
+        new Page.GetByRoleOptions()
+                .setName("Login")
+                .setExact(true)
+).click();
+```
+
+For your `Home` button:
+
+```java
+page.getByRole(
+        AriaRole.BUTTON,
+        new Page.GetByRoleOptions()
+                .setName("Home")
+                .setExact(true)
+).click();
+```
+
+For your `FREE OTTs` button:
+
+```java
+page.getByRole(
+        AriaRole.BUTTON,
+        new Page.GetByRoleOptions()
+                .setName("FREE OTTs")
+                .setExact(true)
+).click();
+```
+
+This is more specific than:
+
+```java
+page.getByText("FREE OTTs").click();
+```
+
+because the latter matched both the top and bottom navigation.
+
+---
+
+# PART 6 — `Locator`
+
+You can store a locator in a variable.
+
+```java
+Locator loginButton = page.getByText("Login");
+
+loginButton.click();
+```
+
+Or:
+
+```java
+Locator mobileNumber = page.locator("#mobileNumber");
+
+mobileNumber.fill("9876543210");
+```
+
+This is useful when your test becomes large.
+
+---
+
+# PART 7 — Your OTP Example
+
+You previously showed this:
+
+```html
+<input aria-label="Please enter pin code" data-index="0">
+<input aria-label="Please enter pin code" data-index="1">
+<input aria-label="Please enter pin code" data-index="2">
+<input aria-label="Please enter pin code" data-index="3">
+```
+
+You can locate all OTP inputs:
+
+```java
+Locator otpInputs =
+        page.locator("input[aria-label='Please enter pin code']");
+```
+
+Then:
+
+```java
+otpInputs.nth(0).fill("1");
+otpInputs.nth(1).fill("2");
+otpInputs.nth(2).fill("3");
+otpInputs.nth(3).fill("4");
+```
+
+Remember:
+
+```text
+nth(0) → first
+nth(1) → second
+nth(2) → third
+nth(3) → fourth
+```
+
+You can also check how many elements exist:
+
+```java
+System.out.println(otpInputs.count());
+```
+
+This is very useful for debugging.
+
+---
+
+# PART 8 — Click
+
+Basic:
+
+```java
+page.locator("#login").click();
+```
+
+Text:
+
+```java
+page.getByText("Login").click();
+```
+
+Role:
+
+```java
+page.getByRole(
+        AriaRole.BUTTON,
+        new Page.GetByRoleOptions().setName("Login")
+).click();
+```
+
+CSS:
+
+```java
+page.locator("button.login-button").click();
+```
+
+---
+
+# PART 9 — Input
+
+Use `fill()` most of the time.
+
+```java
+page.locator("#mobileNumber").fill("9876543210");
+```
+
+Clear:
+
+```java
+page.locator("#mobileNumber").clear();
+```
+
+You can also use:
+
+```java
+page.locator("#mobileNumber").press("Control+A");
+```
+
+Then:
+
+```java
+page.locator("#mobileNumber").press("Backspace");
+```
+
+---
+
+# PART 10 — Your First Real Flow
+
+Let's build a simple flow:
+
+```text
+Open website
+↓
+Print title
+↓
+Click Login
+↓
+Enter mobile number
+↓
+Click Continue
+↓
+Enter OTP
+↓
+Click Submit
+```
+
+Example:
+
+```java
+package tests;
+
+import com.microsoft.playwright.*;
+
+public class LoginTest {
+
+    public static void main(String[] args) {
+
+        Playwright playwright = Playwright.create();
+
+        Browser browser = playwright.chromium().launch(
+                new BrowserType.LaunchOptions()
+                        .setHeadless(false)
+        );
+
+        Page page = browser.newPage();
+
+        page.navigate("https://moviesandtv.myvi.in/");
+
+        System.out.println("Title: " + page.title());
+
+        // Login
+        page.getByText("Login").click();
+
+        // Mobile number
+        page.locator("#mobileNumber")
+                .fill("9876543210");
+
+        // Continue
+        page.getByText("Continue").click();
+
+        // OTP
+        Locator otp =
+                page.locator(
+                        "input[aria-label='Please enter pin code']"
+                );
+
+        otp.nth(0).fill("1");
+        otp.nth(1).fill("2");
+        otp.nth(2).fill("3");
+        otp.nth(3).fill("4");
+
+        // Submit
+        page.getByRole(
+                AriaRole.BUTTON,
+                new Page.GetByRoleOptions()
+                        .setName("Submit")
+                        .setExact(true)
+        ).click();
+
+        browser.close();
+
+        playwright.close();
+    }
+}
+```
+
+This is your **basic Playwright automation**.
+
+---
+
+# PART 11 — Your Biggest Current Problem: Strict Mode
+
+You need to understand this very well.
+
+When you write:
+
+```java
+page.getByText("Watch Now").click();
+```
+
+Playwright expects **one matching element**.
+
+But your page has 31:
+
+```text
+Watch Now
+Watch Now
+Watch Now
+Watch Now
+...
+```
+
+The error says exactly that it resolved to 31 elements. 
+
+So Playwright says:
+
+> I don't know which one you mean.
+
+You can force the first:
+
+```java
+page.getByText("Watch Now").first().click();
+```
+
+Or:
+
+```java
+page.locator("button.watch_text").first().click();
+```
+
+But the **proper automation approach** is:
+
+```text
+Find the specific content card
+        ↓
+Find Watch Now inside that card
+        ↓
+Click Watch Now
+```
+
+For example:
+
+```java
+Locator movieCard = page.locator(".content-card")
+        .filter(
+                new Locator.FilterOptions()
+                        .setHasText("Maru Mann Taru Thayu")
+        );
+
+movieCard.getByText("Watch Now").click();
+```
+
+The exact selector depends on your site's DOM structure.
+
+This is a very important automation concept:
+
+> **Don't locate the button globally if the page contains multiple identical buttons. Locate the parent component first, then locate the button inside it.**
+
+---
+
+# PART 12 — Scrolling
+
+If you want to scroll to a specific element:
+
+```java
+Locator movie = page.locator(
+        "img[src*='Maru-Mann-Taru-Thayu']"
+);
+
+movie.scrollIntoViewIfNeeded();
+```
+
+Then:
+
+```java
+movie.click();
+```
+
+For a specific amount:
+
+```java
+page.mouse().wheel(0, 500);
+```
+
+Down:
+
+```java
+page.mouse().wheel(0, 1000);
+```
+
+Up:
+
+```java
+page.mouse().wheel(0, -1000);
+```
+
+---
+
+# PART 13 — Your Learning Exercise
+
+Now I want you to practice.
+
+Create this flow:
+
+```text
+1. Open Vi Movies and TV
+2. Print page title
+3. Click Home
+4. Click Movies
+5. Click FREE OTTs
+6. Scroll down
+7. Find a content image
+8. Click the content
+9. Click Watch Now
+```
+
+For each action, try to identify:
+
+```text
+What is the HTML?
+        ↓
+What locator should I use?
+        ↓
+Is the locator unique?
+        ↓
+Does Playwright find exactly one element?
+```
+
+Use:
+
+```java
+System.out.println(locator.count());
+```
+
+For example:
+
+```java
+Locator watchNow =
+        page.getByRole(
+                AriaRole.BUTTON,
+                new Page.GetByRoleOptions()
+                        .setName("Watch Now")
+                        .setExact(true)
+        );
+
+System.out.println(
+        "Watch Now buttons: " + watchNow.count()
+);
+```
+
+In your current page, this would show **31**, which explains your strict mode error. 
+
+---
+
+# Our Next Lesson
+
+I recommend we learn in this order from here:
+
+### Lesson 1 — Done
+
+✅ Playwright setup
+✅ Browser
+✅ Page
+✅ Locators
+✅ Click
+✅ Fill
+✅ `nth()`
+✅ Strict mode
+✅ Scrolling
+
+### Lesson 2 — Next
+
+**Waiting and synchronization**
+
+We'll learn:
+
+```java
+page.waitForSelector()
+```
+
+```java
+locator.waitFor()
+```
+
+```java
+waitForLoadState()
+```
+
+```java
+waitForURL()
+```
+
+Why Playwright usually doesn't need `Thread.sleep()`.
+
+### Lesson 3
+
+**TestNG**
+
+We'll convert your current `main()` code into:
+
+```java
+@BeforeTest
+public void setup()
+
+@Test
+public void loginTest()
+
+@AfterTest
+public void tearDown()
+```
+
+### Lesson 4
+
+**Assertions**
+
+```java
+assertThat(page).hasTitle(...);
+```
+
+```java
+assertThat(locator).isVisible();
+```
+
+```java
+assertThat(locator).hasText(...);
+```
+
+### Lesson 5
+
+**Page Object Model**
+
+We'll create:
+
+```text
+pages
+    LoginPage.java
+    HomePage.java
+    MoviesPage.java
+
+tests
+    LoginTest.java
+    MoviesTest.java
+
+utils
+    ConfigReader.java
+```
+
+### Lesson 6
+
+**Build a real QA framework**
+
+We'll add:
+
+* BaseTest
+* Page Objects
+* TestNG
+* Config properties
+* Test data
+* Screenshots on failure
+* Tracing
+* Reports
+* Parallel execution
+
+
+
